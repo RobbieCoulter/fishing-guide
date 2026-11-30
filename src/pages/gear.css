@@ -208,3 +208,34 @@
     font-weight: bold;
     margin-top: 20px;
 }
+
+/*edit and delete buttons*/
+
+.review-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.review-actions button {
+    float: none;
+    width: 100px;
+}
+
+.review-actions button:last-child {
+    background-color: #a33333;
+}
+
+.review-actions button:last-child:hover {
+    background-color: #802626;
+}
+
+.add-review button[type="button"] {
+    background-color: #777;
+    margin-top: 10px;
+}
+
+.add-review button[type="button"]:hover {
+    background-color: #555;
+}
