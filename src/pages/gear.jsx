@@ -3,7 +3,6 @@ import axios from "axios";
 import "./gear.css";
 import GearCard from "../components/gearcard/gearcard";
 
-
 const Gear = () => {
     const [reviews, setReviews] = useState([]);
     const [selectedReview, setSelectedReview] = useState(null);
@@ -13,6 +12,7 @@ const Gear = () => {
     const [description, setDescription] = useState("");
     const [message, setMessage] = useState("");
     const [editingReview, setEditingReview] = useState(null);
+    const [image, setImage] = useState(null);
 
     useEffect(() => {
         axios.get("https://the-anglers-guide-api.onrender.com/api/gear")
@@ -37,12 +37,16 @@ const Gear = () => {
             return;
         }
 
-        const newReview = {
-            name: name.trim(),
-            category: category,
-            rating: Number(rating),
-            description: description.trim()
-        };
+        const newReview = new FormData();
+
+        newReview.append("name", name.trim());
+        newReview.append("category", category);
+        newReview.append("rating", rating);
+        newReview.append("description", description.trim());
+
+        if (image) {
+            newReview.append("img", image);
+        }
 
         axios.post("https://the-anglers-guide-api.onrender.com/api/gear", newReview)
             .then((response) => {
@@ -52,6 +56,8 @@ const Gear = () => {
                 setCategory("Rod");
                 setRating("5");
                 setDescription("");
+                setImage(null);
+                document.getElementById("review-picture").value = "";
                 setMessage("Your review was added successfully!");
             })
             .catch((error) => {
@@ -66,6 +72,8 @@ const Gear = () => {
         setCategory(review.category);
         setRating(String(review.rating));
         setDescription(review.description);
+        setImage(null);
+        document.getElementById("review-picture").value = "";
         setSelectedReview(null);
         setMessage("");
     };
@@ -83,12 +91,16 @@ const Gear = () => {
             return;
         }
 
-        const updatedReview = {
-            name: name.trim(),
-            category: category,
-            rating: Number(rating),
-            description: description.trim()
-        };
+        const updatedReview = new FormData();
+
+        updatedReview.append("name", name.trim());
+        updatedReview.append("category", category);
+        updatedReview.append("rating", rating);
+        updatedReview.append("description", description.trim());
+
+        if (image) {
+            updatedReview.append("img", image);
+        }
 
         axios.put("https://the-anglers-guide-api.onrender.com/api/gear/" + editingReview._id, updatedReview)
             .then((response) => {
@@ -101,6 +113,8 @@ const Gear = () => {
                 setCategory("Rod");
                 setRating("5");
                 setDescription("");
+                setImage(null);
+                document.getElementById("review-picture").value = "";
                 setMessage("Your review was updated successfully!");
             })
             .catch((error) => {
@@ -121,6 +135,8 @@ const Gear = () => {
                     setCategory("Rod");
                     setRating("5");
                     setDescription("");
+                    setImage(null);
+                    document.getElementById("review-picture").value = "";
                 }
 
                 setMessage("Your review was deleted successfully!");
@@ -185,6 +201,13 @@ const Gear = () => {
                 <div className="reviews-list">
                     {reviews.map((review) => (
                         <div className="review-card" key={review._id} onClick={() => setSelectedReview(review)}>
+                            {review.main_image && (
+                                <img
+                                    src={"https://the-anglers-guide-api.onrender.com/images/" + review.main_image}
+                                    alt={review.name}
+                                    className="review-image"
+                                />
+                            )}
                             <h3>{review.name}</h3>
                             <p>Category: {review.category}</p>
                             <p>Rating: {review.rating}/5</p>
@@ -218,6 +241,13 @@ const Gear = () => {
                     </select>
                     <label>Description</label>
                     <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Tell us what you think about this gear..." />
+                    <label>Picture:</label>
+                    <input
+                        id="review-picture"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={(e) => setImage(e.target.files[0])}
+                    />
                     <button type="submit">{editingReview ? "Save Changes" : "Submit Review"}</button>
                     {editingReview && (
                         <button type="button" onClick={() => {
@@ -226,6 +256,8 @@ const Gear = () => {
                             setCategory("Rod");
                             setRating("5");
                             setDescription("");
+                            setImage(null);
+                            document.getElementById("review-picture").value = "";
                             setMessage("");
                         }}>
                             Cancel Edit
@@ -240,6 +272,13 @@ const Gear = () => {
                     <div className="review-modal" onClick={(e) => e.stopPropagation()}>
                         <button onClick={() => setSelectedReview(null)}>X</button>
                         <h2>{selectedReview.name}</h2>
+                        {selectedReview.main_image && (
+                            <img
+                                src={"https://the-anglers-guide-api.onrender.com/images/" + selectedReview.main_image}
+                                alt={selectedReview.name}
+                                className="review-image"
+                            />
+                        )}
                         <p>Category: {selectedReview.category}</p>
                         <p>Rating: {selectedReview.rating}/5</p>
                         <p>{selectedReview.description}</p>
